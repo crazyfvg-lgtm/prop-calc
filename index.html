@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Калькулятор проп-счёта: пройдёшь или сольёшь</title>
+<meta name="description" content="Бесплатный калькулятор для проп-трейдеров: шанс пройти челлендж и шанс слить счёт при твоём риске, проценте плюсовых сделок и тейке. Без регистрации.">
+<meta property="og:title" content="Пройдёшь проп-счёт или сольёшь?">
+<meta property="og:description" content="Введи риск и свою статистику: 3 000 прогонов покажут шансы. Бесплатно, без регистрации.">
+<meta name="theme-color" content="#0d0b14">
+<script src="https://telegram.org/js/telegram-web-app.js" async></script>
+<style>
+:root{--bg:#0d0b14;--card:#171322;--line:#2a2340;--txt:#f3f0fa;--dim:#a79fbd;--acc:#a98bff;--ok:#3ddc97;--bad:#ff6478;--mid:#5b5273}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
+h1{font-size:28px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+h2{font-size:18px;margin:0 0 12px}
+p{margin:0 0 12px}.dim{color:var(--dim)}.small{font-size:14px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
+.presets{display:flex;gap:8px;margin-bottom:14px}
+.presets button{flex:1;min-height:44px;background:none;border:1px solid var(--line);border-radius:10px;color:var(--txt);font:inherit;cursor:pointer}
+.presets button[aria-pressed=true]{border-color:var(--acc);background:#251d3d}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:14px;color:var(--dim)}
+input{width:100%;margin-top:4px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0c19;color:var(--txt);font-family:inherit;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.big b{display:block;font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--mid);margin:14px 0 10px}
+.bar i{display:block;height:100%}.bar .g{background:var(--ok)}.bar .r{background:var(--bad);margin-left:auto}
+canvas{width:100%;height:190px;display:block;margin-top:6px}
+.row{padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
+.row .bar{margin:6px 0 4px;height:10px}
+.row.me strong{color:var(--acc)}
+.nums{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.cta{display:block;width:100%;min-height:52px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#140c2b;font-family:inherit;font-weight:700;font-size:17px;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
+.ghost{background:none;border:1px solid var(--line);color:var(--txt);margin-top:10px}
+footer{margin-top:18px;color:var(--dim);font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Пройдёшь проп&#8209;счёт или сольёшь?</h1>
+<p class="dim">Введи свои цифры. Калькулятор проторгует этот счёт 3 000 раз и покажет шансы.</p>
+
+<section>
+<div class="presets" role="group" aria-label="Размер счёта">
+<button type="button" data-p="25000,1500,1000,500">25K</button>
+<button type="button" data-p="50000,3000,2000,1000">50K</button>
+<button type="button" data-p="100000,6000,3000,2000">100K</button>
+</div>
+<div class="grid">
+<label>Цель, USD<input id="target" inputmode="numeric" type="number" min="1"></label>
+<label>Просадка, USD<input id="dd" inputmode="numeric" type="number" min="1"></label>
+<label>Стоп дня, USD<input id="daily" inputmode="numeric" type="number" min="1"></label>
+<label>Сделок в день<input id="n" inputmode="numeric" type="number" min="1" max="20"></label>
+<label>Риск на сделку, USD<input id="risk" inputmode="numeric" type="number" min="1"></label>
+<label>Сделок в плюс, %<input id="win" inputmode="numeric" type="number" min="1" max="99"></label>
+<label>Тейк к стопу, 1 к …<input id="rr" inputmode="decimal" type="number" min="0.1" step="0.1"></label>
+<label>Торговых дней<input id="days" inputmode="numeric" type="number" min="1" max="250"></label>
+</div>
+<p class="small dim" style="margin:12px 0 0">Размеры цели и просадки у фирм разные. Сверь со своими правилами.</p>
+</section>
+
+<section aria-live="polite">
+<div class="big">
+<div><b class="ok" id="pass">–</b>пройдёшь</div>
+<div style="text-align:right"><b class="bad" id="blow">–</b>сольёшь</div>
+</div>
+<div class="bar"><i class="g" id="bg"></i><i class="r" id="br"></i></div>
+<p id="say"></p>
+<canvas id="cv" role="img" aria-label="30 примеров того, как может идти счёт"></canvas>
+<p class="small dim" style="margin:6px 0 0">30 примеров из 3 000: зелёные прошли, красные слили, серые не успели.</p>
+</section>
+
+<section>
+<h2>Что будет, если менять риск</h2>
+<div id="cmp"></div>
+</section>
+
+<section>
+<h2>Посчитать легко. Соблюдать трудно</h2>
+<p class="dim">SEQTA Guard в Telegram помнит твои лимиты, говорит, когда день пора закрыть, и считает запас до слива. 7 дней бесплатно, карта не нужна.</p>
+<a class="cta" id="bot" href="https://t.me/crazyguard_prop_bot?start=app_calc">Открыть SEQTA Guard</a>
+<button class="cta ghost" id="share" type="button">Отправить другу мой расчёт</button>
+</section>
+
+<footer>
+<p>Как считаем: каждая сделка случайна, с твоим процентом плюсовых. Просадка идёт за лучшим закрытием дня и останавливается на стартовом балансе. После стопа дня торговля до завтра закрыта. Комиссии и проскальзывание не учтены, поэтому в жизни чуть хуже.</p>
+<p>Это математика, а не прогноз и не инвестиционный совет. Данные никуда не отправляются.</p>
+</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),F=["target","dd","daily","n","risk","win","rr","days"];
+const D={target:3000,dd:2000,daily:1000,n:1,risk:200,win:45,rr:1.5,days:60};
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+// счёт в USD от старта: 0 = стартовый баланс
+function sim(p,runs,keep){
+  const r=rng(20261224),q=p.win/100;let pass=0,blow=0;const paths=[],when=[];
+  for(let k=0;k<runs;k++){
+    let b=0,peak=0,end=0,path=k<keep?[0]:null;
+    for(let d=0;d<p.days&&!end;d++){
+      const floor=Math.min(peak-p.dd,0),s=b;
+      for(let i=0;i<p.n&&!end;i++){
+        b+=r()<q?p.risk*p.rr:-p.risk;
+        if(b<=floor){b=floor;end=-1}else if(b>=p.target)end=1;else if(s-b>=p.daily)break;
+      }
+      if(b>peak)peak=b;
+      if(path)path.push(b);
+      if(end===1)when.push(d+1);
+    }
+    if(end===1)pass++;else if(end===-1)blow++;
+    if(path)paths.push({path,end});
+  }
+  when.sort((a,b)=>a-b);
+  return{pass:pass/runs*100,blow:blow/runs*100,med:when.length?when[when.length>>1]:null,paths};
+}
+window.sim=sim;
+const pc=x=>x>0&&x<1?"<1%":x<100&&x>99?">99%":Math.round(x)+"%",usd=x=>Math.round(x).toLocaleString("ru-RU");
+function read(){const p={};for(const f of F){const v=parseFloat(String($(f).value).replace(",","."));if(!(v>0))return null;p[f]=v}
+  p.n=Math.min(20,Math.max(1,Math.round(p.n)));p.days=Math.min(250,Math.max(1,Math.round(p.days)));p.win=Math.min(99,p.win);return p}
+function draw(paths,p){
+  const c=$("cv"),w=c.clientWidth,h=c.clientHeight,k=window.devicePixelRatio||1;c.width=w*k;c.height=h*k;
+  const g=c.getContext("2d");g.scale(k,k);const lo=-p.dd*1.08,hi=p.target*1.08,L=Math.max(...paths.map(x=>x.path.length))-1||1;
+  const X=i=>i/L*w,Y=v=>h-(Math.min(v,p.target)-lo)/(hi-lo)*h;
+  for(const[v,col]of[[p.target,"#3ddc97"],[0,"#5b5273"],[-p.dd,"#ff6478"]]){g.strokeStyle=col;g.setLineDash([4,5]);g.beginPath();g.moveTo(0,Y(v));g.lineTo(w,Y(v));g.stroke()}
+  g.setLineDash([]);g.lineWidth=1.4;
+  for(const x of paths){g.globalAlpha=.6;g.strokeStyle=x.end===1?"#3ddc97":x.end===-1?"#ff6478":"#8d84a6";g.beginPath();x.path.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(0,Y(v)));g.stroke()}
+}
+function run(){
+  const p=read();if(!p){$("pass").textContent=$("blow").textContent="–";$("say").textContent="Заполни все поля числами больше нуля.";$("cmp").textContent="";return}
+  const a=sim(p,3000,30),ev=p.win/100*p.rr-(1-p.win/100);
+  $("pass").textContent=pc(a.pass);$("blow").textContent=pc(a.blow);$("bg").style.width=a.pass+"%";$("br").style.width=a.blow+"%";
+  const left=100-a.pass-a.blow,lives=Math.max(1,Math.ceil(p.dd/p.risk));
+  $("say").textContent=ev<=0?"С такой статистикой сделки в среднем в минус. Размер риска тут не спасёт, сначала нужна другая система."
+    :`Минусов подряд с самого старта до слива: ${lives}.`+(a.med?` Те, кто прошёл, обычно справлялись за ${a.med} торг. дн.`:"")+(left>=1?` Не успеют за срок: ${pc(left)}.`:"");
+  draw(a.paths,p);
+  $("cmp").innerHTML=[.5,1,2,3].map(m=>{const x=m===1?a:sim({...p,risk:p.risk*m},3000,0);
+    return`<div class="row${m===1?" me":""}"><strong>${usd(p.risk*m)} USD на сделку${m===1?" (сейчас)":""}</strong><div class="bar"><i class="g" style="width:${x.pass}%"></i><i class="r" style="width:${x.blow}%"></i></div><div class="nums"><span class="ok">пройдёшь ${pc(x.pass)}</span><span class="bad">сольёшь ${pc(x.blow)}</span></div></div>`}).join("");
+  document.querySelectorAll(".presets button").forEach(b=>{const v=b.dataset.p.split(",");b.setAttribute("aria-pressed",+v[1]===p.target&&+v[2]===p.dd&&+v[3]===p.daily)});
+  history.replaceState(null,"",location.pathname+location.search+keepTg());
+  run.last={p,a};
+}
+const tgHash=location.hash.includes("tgWebApp")?location.hash:"";function keepTg(){return tgHash}
+function start(){
+  const u=new URLSearchParams(location.search);for(const f of F){const v=parseFloat(u.get(f));$(f).value=v>0?v:D[f]}
+  let t;F.forEach(f=>$(f).addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,250)}));
+  document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{const v=b.dataset.p.split(",");["target","dd","daily"].forEach((f,i)=>$(f).value=v[i+1]);run()});
+  addEventListener("resize",()=>run.last&&draw(run.last.a.paths,run.last.p));
+  const T=()=>window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
+  addEventListener("load",()=>{const w=T();if(w){w.ready();w.expand()}});
+  const open=(e,url)=>{const w=T();if(w){e.preventDefault();w.openTelegramLink(url)}else if(e.currentTarget.tagName!=="A")window.open(url,"_blank","noopener")};
+  $("bot").onclick=e=>open(e,$("bot").href);
+  $("share").onclick=e=>{const l=run.last;if(!l)return;const q=new URLSearchParams();F.forEach(f=>q.set(f,l.p[f]));
+    const url=location.origin+location.pathname+"?"+q,txt=`Мой проп-счёт: пройду ${pc(l.a.pass)}, солью ${pc(l.a.blow)}. А ты?`;
+    open(e,"https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt))};
+  run();
+}
+start();
+</script>
+</body>
+</html>
