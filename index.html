@@ -123,6 +123,8 @@ function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t
 // счёт в USD от старта: 0 = стартовый баланс
 let size=50000;
 const from=(/^[a-z0-9]{2,16}$/i.exec(new URLSearchParams(location.search).get("r")||"")||[""])[0].toLowerCase();
+const aff=(/^[A-Za-z0-9_-]{1,58}$/.exec(new URLSearchParams(location.search).get("a")||"")||[""])[0]; // ссылка партнёра: иначе Telegram не начислит ему процент
+const bot=s=>"https://t.me/crazyguard_prop_bot?start="+(aff?"_tgr_"+aff:s);
 function sim(p,runs,keep){
   const r=rng(20261224),q=p.win/100;let pass=0,blow=0;const paths=[],when=[];
   for(let k=0;k<runs;k++){
@@ -167,7 +169,7 @@ function draw(paths,p,part=1){
   for(const x of paths){g.globalAlpha=.6;g.strokeStyle=x.end===1?"#3ddc97":x.end===-1?"#ff6478":"#8d84a6";g.beginPath();const m=part*L;x.path.forEach((v,i)=>{if(!i)g.moveTo(0,Y(v));else if(i<=m)g.lineTo(X(i),Y(v))});g.stroke();const j=x.path.length-1;if(x.end&&j<=m){g.globalAlpha=1;g.fillStyle=g.strokeStyle;g.beginPath();g.arc(X(j),Math.min(h-3,Math.max(3,Y(x.path[j]))),2.6,0,7);g.fill()}}
 }
 function run(){
-  const p=read();if(!p){$("pass").textContent=$("blow").textContent="–";$("say").textContent="Заполни все поля числами больше нуля.";$("cmp").textContent=$("tries").textContent="";run.last=null;$("bot").href="https://t.me/crazyguard_prop_bot?start="+(from?"p_"+from:"app_calc");return}
+  const p=read();if(!p){$("pass").textContent=$("blow").textContent="–";$("say").textContent="Заполни все поля числами больше нуля.";$("cmp").textContent=$("tries").textContent="";run.last=null;$("bot").href=bot(from?"p_"+from:"app_calc");return}
   const a=sim(p,3000,30),ev=p.win/100*p.rr-(1-p.win/100);
   $("bg").style.width=a.pass+"%";$("br").style.width=a.blow+"%";
   const left=100-a.pass-a.blow,lives=Math.max(1,Math.ceil(p.dd/p.risk));
@@ -176,7 +178,7 @@ function run(){
   const fee=parseFloat($("fee").value),k=100/a.pass;
   $("tries").textContent=a.pass>=1?`В среднем на одно прохождение уйдёт попыток: ${k<10?k.toFixed(1).replace(".",","):Math.round(k)}`+(fee>0?`. Это около ${usd(k*fee)} USD на взносы.`:"."):"";
   const cap=x=>Math.max(1,Math.round(x));
-  $("bot").href="https://t.me/crazyguard_prop_bot?start=calc_"+[size,cap(p.target),cap(p.dd),cap(p.daily),p.dt].concat(from||[]).join("_");
+  $("bot").href=bot("calc_"+[size,cap(p.target),cap(p.dd),cap(p.daily),p.dt].concat(from||[]).join("_"));$("bot").textContent=aff?"Открыть SEQTA Guard":"Включить защиту с этими цифрами";
   play(a.paths,p,a);
   $("cmp").innerHTML=[.5,1,2,3].map(m=>{const x=m===1?a:sim({...p,risk:p.risk*m},3000,0);
     return`<div class="row${m===1?" me":""}"><strong>${usd(p.risk*m)} USD на сделку${m===1?" (сейчас)":""}</strong><div class="bar"><i class="g" style="width:${x.pass}%"></i><i class="r" style="width:${x.blow}%"></i></div><div class="nums"><span class="ok">пройдёшь ${pc(x.pass)}</span><span class="bad">сольёшь ${pc(x.blow)}</span></div></div>`}).join("");
@@ -196,7 +198,7 @@ function start(){
   addEventListener("load",()=>{const w=T();if(w){w.ready();w.expand()}});
   const open=(e,url)=>{const w=T();if(w){e.preventDefault();w.openTelegramLink(url)}else if(e.currentTarget.tagName!=="A")window.open(url,"_blank","noopener")};
   $("bot").onclick=e=>open(e,$("bot").href);
-  $("share").onclick=e=>{const l=run.last;if(!l)return;const q=new URLSearchParams();F.forEach(f=>q.set(f,l.p[f]));q.set("dt",l.p.dt);q.set("size",size);if(from)q.set("r",from);
+  $("share").onclick=e=>{const l=run.last;if(!l)return;const q=new URLSearchParams();F.forEach(f=>q.set(f,l.p[f]));q.set("dt",l.p.dt);q.set("size",size);if(from)q.set("r",from);if(aff)q.set("a",aff);
     const url=location.origin+location.pathname+"?"+q,txt=`Мой проп-счёт: пройду ${pc(l.a.pass)}, солью ${pc(l.a.blow)}. А ты?`;
     open(e,"https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt))};
   if(!calm&&matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{const s=$("hero");if(s){s.style.setProperty("--mx",(e.clientX/innerWidth-.5)*-14+"px");s.style.setProperty("--my",(e.clientY/innerHeight-.5)*-8+"px")}},{passive:true});
