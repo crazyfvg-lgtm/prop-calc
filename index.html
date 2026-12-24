@@ -7,15 +7,22 @@
 <meta name="description" content="Бесплатный калькулятор для проп-трейдеров: шанс пройти челлендж и шанс слить счёт при твоём риске, проценте плюсовых сделок и тейке. Без регистрации.">
 <meta property="og:title" content="Пройдёшь проп-счёт или сольёшь?">
 <meta property="og:description" content="Введи риск и свою статистику: 3 000 прогонов покажут шансы. Бесплатно, без регистрации.">
+<meta property="og:image" content="https://crazyfvg-lgtm.github.io/prop-calc/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:type" content="website"><meta property="og:url" content="https://crazyfvg-lgtm.github.io/prop-calc/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://crazyfvg-lgtm.github.io/prop-calc/">
-<meta name="theme-color" content="#0d0b14">
+<meta name="theme-color" content="#08090c">
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 <style>
-:root{--bg:#0d0b14;--card:#171322;--line:#2a2340;--txt:#f3f0fa;--dim:#a79fbd;--acc:#a98bff;--ok:#3ddc97;--bad:#ff6478;--mid:#5b5273}
+:root{--bg:#08090c;--card:#13111b;--line:#2a2340;--txt:#f3f0fa;--dim:#a79fbd;--acc:#a98bff;--ok:#3ddc97;--bad:#ff6478;--mid:#5b5273}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
 main{max-width:560px;margin:0 auto;padding:20px 16px calc(32px + env(safe-area-inset-bottom))}
-h1{font-size:28px;line-height:1.15;margin:0 0 8px;text-wrap:balance}
+.hero{position:relative;margin:-20px -16px 0;padding:24px 16px 0;overflow:hidden}
+.hero img{display:block;width:100%;max-width:440px;height:auto;aspect-ratio:620/500;margin:-22px auto -46px;transform:translate(var(--mx,0),var(--my,0));transition:transform .25s ease-out;-webkit-mask:radial-gradient(closest-side,#000 72%,transparent);mask:radial-gradient(closest-side,#000 72%,transparent)}
+h1{position:relative;font-size:clamp(33px,9.6vw,46px);line-height:1.04;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h1 .ok,h1 .bad{white-space:nowrap}
 h2{font-size:18px;margin:0 0 12px}
 p{margin:0 0 12px}.dim{color:var(--dim)}.small{font-size:14px}
 section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:14px}
@@ -27,25 +34,30 @@ label{display:block;font-size:14px;color:var(--dim)}
 input,select{width:100%;margin-top:4px;min-height:46px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:#0f0c19;color:var(--txt);font-family:inherit;font-weight:600;font-size:18px;font-variant-numeric:tabular-nums}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .big{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.big b{display:block;font-size:44px;line-height:1.05;font-variant-numeric:tabular-nums}
+.big b{display:block;font-size:clamp(48px,15vw,66px);letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
 .ok{color:var(--ok)}.bad{color:var(--bad)}
 .bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--mid);margin:14px 0 10px}
-.bar i{display:block;height:100%}.bar .g{background:var(--ok)}.bar .r{background:var(--bad);margin-left:auto}
+.bar i{display:block;height:100%;transition:width .5s cubic-bezier(.2,.8,.2,1)}.bar .g{background:var(--ok)}.bar .r{background:var(--bad);margin-left:auto}
 canvas{width:100%;height:190px;display:block;margin-top:6px}
 .row{padding:10px 0;border-top:1px solid var(--line)}.row:first-of-type{border-top:0}
 .row .bar{margin:6px 0 4px;height:10px}
 .row.me strong{color:var(--acc)}
 .nums{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
-.cta{display:block;width:100%;min-height:52px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#140c2b;font-family:inherit;font-weight:700;font-size:17px;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
+.cta:active{transform:scale(.98)}
+.cta{transition:transform .12s;display:block;width:100%;min-height:52px;padding:14px;border:0;border-radius:12px;background:var(--acc);color:#140c2b;font-family:inherit;font-weight:700;font-size:17px;line-height:1.3;text-align:center;text-decoration:none;cursor:pointer}
 .ghost{background:none;border:1px solid var(--line);color:var(--txt);margin-top:10px}
 details{border-top:1px solid var(--line);padding:4px 0}summary{cursor:pointer;padding:10px 0;font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 footer{margin-top:18px;color:var(--dim);font-size:13px}
 </style>
 </head>
 <body>
 <main>
-<h1>Пройдёшь проп&#8209;счёт или сольёшь?</h1>
+<div class="hero">
+<h1><span class="ok">Пройдёшь</span> проп&#8209;счёт или <span class="bad">сольёшь?</span></h1>
 <p class="dim">Введи свои цифры. Калькулятор проторгует этот счёт 3 000 раз и покажет шансы.</p>
+<img id="hero" src="hero.webp" width="620" height="500" alt="" onerror="this.remove()">
+</div>
 
 <section>
 <div class="presets" role="group" aria-label="Размер счёта">
@@ -136,18 +148,28 @@ window.sim=sim;
 const pc=x=>x>0&&x<1?"<1%":x<100&&x>99?">99%":Math.round(x)+"%",usd=x=>Math.round(x).toLocaleString("ru-RU");
 function read(){const p={};for(const f of F){const v=parseFloat(String($(f).value).replace(",","."));if(!(v>0))return null;p[f]=v}
   p.n=Math.min(20,Math.max(1,Math.round(p.n)));p.days=Math.min(250,Math.max(1,Math.round(p.days)));p.win=Math.min(99,p.win);p.dt=$("dt").value;return p}
-function draw(paths,p){
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let raf=0;
+// счёт рисуется слева направо, цифры докручиваются; без анимации — сразу итог
+function play(paths,p,a){
+  cancelAnimationFrame(raf);const from=[+$("pass").dataset.v||0,+$("blow").dataset.v||0],to=[a.pass,a.blow],t0=performance.now(),D=calm||document.hidden?1:900;
+  $("pass").dataset.v=to[0];$("blow").dataset.v=to[1];
+  const put=e=>["pass","blow"].forEach((i,n)=>$(i).textContent=pc(e>=1?to[n]:from[n]+(to[n]-from[n])*e));
+  if(D===1){draw(paths,p);put(1);return}
+  const step=()=>{const t=Math.min(1,(performance.now()-t0)/D),e=1-Math.pow(1-t,3);draw(paths,p,e);put(e);if(t<1)raf=requestAnimationFrame(step)};step();
+}
+function draw(paths,p,part=1){
   const c=$("cv"),w=c.clientWidth,h=c.clientHeight,k=window.devicePixelRatio||1;c.width=w*k;c.height=h*k;
   const g=c.getContext("2d");g.scale(k,k);const lo=-p.dd*1.08,hi=p.target*1.08,L=Math.max(...paths.map(x=>x.path.length))-1||1;
   const X=i=>i/L*w,Y=v=>h-(Math.min(v,p.target)-lo)/(hi-lo)*h;
   for(const[v,col]of[[p.target,"#3ddc97"],[0,"#5b5273"],[-p.dd,"#ff6478"]]){g.strokeStyle=col;g.setLineDash([4,5]);g.beginPath();g.moveTo(0,Y(v));g.lineTo(w,Y(v));g.stroke()}
   g.setLineDash([]);g.lineWidth=1.4;
-  for(const x of paths){g.globalAlpha=.6;g.strokeStyle=x.end===1?"#3ddc97":x.end===-1?"#ff6478":"#8d84a6";g.beginPath();x.path.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(0,Y(v)));g.stroke()}
+  for(const x of paths){g.globalAlpha=.6;g.strokeStyle=x.end===1?"#3ddc97":x.end===-1?"#ff6478":"#8d84a6";g.beginPath();const m=part*L;x.path.forEach((v,i)=>{if(!i)g.moveTo(0,Y(v));else if(i<=m)g.lineTo(X(i),Y(v))});g.stroke();const j=x.path.length-1;if(x.end&&j<=m){g.globalAlpha=1;g.fillStyle=g.strokeStyle;g.beginPath();g.arc(X(j),Math.min(h-3,Math.max(3,Y(x.path[j]))),2.6,0,7);g.fill()}}
 }
 function run(){
   const p=read();if(!p){$("pass").textContent=$("blow").textContent="–";$("say").textContent="Заполни все поля числами больше нуля.";$("cmp").textContent=$("tries").textContent="";run.last=null;$("bot").href="https://t.me/crazyguard_prop_bot?start="+(from?"p_"+from:"app_calc");return}
   const a=sim(p,3000,30),ev=p.win/100*p.rr-(1-p.win/100);
-  $("pass").textContent=pc(a.pass);$("blow").textContent=pc(a.blow);$("bg").style.width=a.pass+"%";$("br").style.width=a.blow+"%";
+  $("bg").style.width=a.pass+"%";$("br").style.width=a.blow+"%";
   const left=100-a.pass-a.blow,lives=Math.max(1,Math.ceil(p.dd/p.risk));
   $("say").textContent=ev<=0?"С такой статистикой сделки в среднем в минус. Размер риска тут не спасёт, сначала нужна другая система."
     :`Минусов подряд с самого старта до слива: ${lives}.`+(a.med?` Те, кто прошёл, обычно справлялись за ${a.med} торг. дн.`:"")+(left>=1?` Не успеют за срок: ${pc(left)}.`:"");
@@ -155,7 +177,7 @@ function run(){
   $("tries").textContent=a.pass>=1?`В среднем на одно прохождение уйдёт попыток: ${k<10?k.toFixed(1).replace(".",","):Math.round(k)}`+(fee>0?`. Это около ${usd(k*fee)} USD на взносы.`:"."):"";
   const cap=x=>Math.max(1,Math.round(x));
   $("bot").href="https://t.me/crazyguard_prop_bot?start=calc_"+[size,cap(p.target),cap(p.dd),cap(p.daily),p.dt].concat(from||[]).join("_");
-  draw(a.paths,p);
+  play(a.paths,p,a);
   $("cmp").innerHTML=[.5,1,2,3].map(m=>{const x=m===1?a:sim({...p,risk:p.risk*m},3000,0);
     return`<div class="row${m===1?" me":""}"><strong>${usd(p.risk*m)} USD на сделку${m===1?" (сейчас)":""}</strong><div class="bar"><i class="g" style="width:${x.pass}%"></i><i class="r" style="width:${x.blow}%"></i></div><div class="nums"><span class="ok">пройдёшь ${pc(x.pass)}</span><span class="bad">сольёшь ${pc(x.blow)}</span></div></div>`}).join("");
   document.querySelectorAll(".presets button").forEach(b=>{const v=b.dataset.p.split(",");b.setAttribute("aria-pressed",+v[1]===p.target&&+v[2]===p.dd&&+v[3]===p.daily)});
@@ -168,7 +190,7 @@ function start(){
   if(["e","i","s"].includes(u.get("dt")))$("dt").value=u.get("dt");
   if(+u.get("size")>=1000&&+u.get("size")<=9999999)size=Math.round(+u.get("size"));
   let t;$("dt").onchange=run;$("fee").addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,250)});F.forEach(f=>$(f).addEventListener("input",()=>{clearTimeout(t);t=setTimeout(run,250)}));
-  document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{const v=b.dataset.p.split(",");size=+v[0];["target","dd","daily"].forEach((f,i)=>$(f).value=v[i+1]);run()});
+  document.querySelectorAll(".presets button").forEach(b=>b.onclick=()=>{const v=b.dataset.p.split(",");size=+v[0];["target","dd","daily"].forEach((f,i)=>$(f).value=v[i+1]);const w=window.Telegram&&Telegram.WebApp;if(w&&w.initData&&w.HapticFeedback)w.HapticFeedback.selectionChanged();run()});
   addEventListener("resize",()=>run.last&&draw(run.last.a.paths,run.last.p));
   const T=()=>window.Telegram&&Telegram.WebApp&&Telegram.WebApp.initData?Telegram.WebApp:null;
   addEventListener("load",()=>{const w=T();if(w){w.ready();w.expand()}});
@@ -177,6 +199,7 @@ function start(){
   $("share").onclick=e=>{const l=run.last;if(!l)return;const q=new URLSearchParams();F.forEach(f=>q.set(f,l.p[f]));q.set("dt",l.p.dt);q.set("size",size);if(from)q.set("r",from);
     const url=location.origin+location.pathname+"?"+q,txt=`Мой проп-счёт: пройду ${pc(l.a.pass)}, солью ${pc(l.a.blow)}. А ты?`;
     open(e,"https://t.me/share/url?url="+encodeURIComponent(url)+"&text="+encodeURIComponent(txt))};
+  if(!calm&&matchMedia("(hover:hover)").matches)addEventListener("pointermove",e=>{const s=$("hero");if(s){s.style.setProperty("--mx",(e.clientX/innerWidth-.5)*-14+"px");s.style.setProperty("--my",(e.clientY/innerHeight-.5)*-8+"px")}},{passive:true});
   run();
 }
 start();
